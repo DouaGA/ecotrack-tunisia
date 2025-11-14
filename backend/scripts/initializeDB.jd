@@ -1,0 +1,32 @@
+const { testConnection } = require('../config/database');
+const { syncModels } = require('../models/associations');
+const { User } = require('../models/associations');
+
+async function initializeDatabase() {
+  try {
+    await testConnection();
+    await syncModels(false);
+    
+    const userCount = await User.count();
+    if (userCount === 0) {
+      console.log('🌱 Base vide - Insertion des données de test...');
+      // Insérer données minimales ici
+      await User.create({
+        name: 'Admin Test',
+        email: 'admin@ecotunisia.tn',
+        password: 'password123',
+        role: 'admin',
+        governorate: 'Tunis',
+        is_verified: true
+      });
+      console.log('✅ Données de test insérées');
+    }
+    
+    console.log('✅ Base de données prête');
+  } catch (error) {
+    console.error('❌ Erreur initialisation DB:', error);
+    process.exit(1);
+  }
+}
+
+module.exports = initializeDatabase;
